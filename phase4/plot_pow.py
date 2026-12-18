@@ -1,3 +1,4 @@
+from pathlib import Path
 #!/usr/bin/env python3
 import json
 import argparse
@@ -5,8 +6,8 @@ import matplotlib.pyplot as plt
 
 
 parser = argparse.ArgumentParser()
-parser.add_argument("--input", type=str, default="pow_bench.json")
-parser.add_argument("--output", type=str, default="pow_time_plot.png")
+parser.add_argument("--input", type=str, default="results/pow/pow_bench.json")
+parser.add_argument("--output", type=str, default="results/pow/pow_time_plot.png")
 args = parser.parse_args()
 
 with open(args.input, "r", encoding="utf-8") as f:
@@ -32,6 +33,7 @@ plt.title("PoW Computation Time vs Difficulty (pow_k)")
 plt.grid(True)
 
 plt.tight_layout()
+Path(args.output).parent.mkdir(parents=True, exist_ok=True)
 plt.savefig(args.output, dpi=300)
 print(f"Saved plot to {args.output}")
 

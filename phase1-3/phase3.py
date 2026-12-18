@@ -6,6 +6,7 @@ import math
 import socket
 import statistics
 import subprocess
+import sys
 import time
 import uuid
 from dataclasses import dataclass
@@ -35,7 +36,7 @@ def wait_by_n(n: int) -> Tuple[int, int]:
 
 def start_node(node_file: str, port: int, cfg: Config, seed: int, log_path: Path, bootstrap: Optional[str]) -> subprocess.Popen:
     cmd = [
-        "python3", node_file,
+        sys.executable, node_file,
         "--port", str(port),
         "--fanout", str(cfg.fanout),
         "--ttl", str(cfg.ttl),
@@ -49,6 +50,7 @@ def start_node(node_file: str, port: int, cfg: Config, seed: int, log_path: Path
 
     f = log_path.open("w", encoding="utf-8")
     p = subprocess.Popen(cmd, stdout=f, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL)
+    f.close()
     return p
 
 
@@ -60,6 +62,7 @@ def stop_all(procs: List[subprocess.Popen]) -> None:
     for p in procs:
         if p.poll() is None:
             p.kill()
+        p.wait()
 
 
 def inject_gossip(mid: str, bootstrap_port: int, ttl: int) -> int:
@@ -172,11 +175,11 @@ def write_csv(path: Path, rows: List[Dict], fieldnames: List[str]) -> None:
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--node-file", type=str, default="node.py")
+    ap.add_argument("--node-file", type=str, default=str(Path(__file__).with_name("node.py")))
     ap.add_argument("--base-port", type=int, default=9000)
     ap.add_argument("--ns", type=str, default="10,20,50")
     ap.add_argument("--seeds", type=str, default="42,43,44,45,46")
-    ap.add_argument("--out", type=str, default="results_phase3/phase3")
+    ap.add_argument("--out", type=str, default="results/phase3")
     args = ap.parse_args()
 
     ns = [int(x.strip()) for x in args.ns.split(",") if x.strip()]
@@ -199,10 +202,6 @@ def main():
                 run_tag = f"{cfg.name}_N{n}_seed{sd}"
                 run_dir = out_dir / "runs" / run_tag
                 run_dir.mkdir(parents=True, exist_ok=True)
-
-                subprocess.run(["pkill", "-f", f"python3 {args.node_file}"], check=False, stdout=subprocess.DEVNULL,
-                               stderr=subprocess.DEVNULL)
-                time.sleep(1)
 
                 procs = []
                 try:

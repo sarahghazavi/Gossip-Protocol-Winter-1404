@@ -8,13 +8,13 @@ import signal
 import socket
 import statistics
 import subprocess
+import sys
 import time
 import uuid
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
-import matplotlib.pyplot as plt
 
 MSG_TYPES_FOR_OVERHEAD = {
     "GOSSIP", "HELLO", "GET_PEERS", "PEERS_LIST", "PING", "PONG", "IHAVE", "IWANT"
@@ -57,7 +57,7 @@ def start_node(
     bootstrap: Optional[str],
 ) -> Tuple[subprocess.Popen, object]:
     cmd = [
-        "python3", node_file,
+        sys.executable, node_file,
         "--port", str(port),
         "--fanout", str(cfg.fanout),
         "--ttl", str(cfg.ttl),
@@ -271,7 +271,7 @@ def run_one(
 
             attempt += 1
             if attempt > warmup_retry:
-                break  
+                break
             time.sleep(warmup_step_s * 2)
             waited += warmup_step_s * 2
 
@@ -376,10 +376,11 @@ def write_csv(path: Path, rows: List[Dict], fieldnames: List[str]) -> None:
 
 
 def plot(summary_rows: List[Dict], out_dir: Path):
+    import matplotlib.pyplot as plt
     modes = ["push", "hybrid"]
     Ns = sorted(set(r["N"] for r in summary_rows))
 
-    offset = 0.8  
+    offset = 0.8
     plt.figure()
 
     for mode in modes:
@@ -451,8 +452,8 @@ def plot(summary_rows: List[Dict], out_dir: Path):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--node-file", type=str, default="node.py")
-    ap.add_argument("--out", type=str, default="results_phase4_compare")
+    ap.add_argument("--node-file", type=str, default=str(Path(__file__).with_name("node.py")))
+    ap.add_argument("--out", type=str, default="results/phase4")
     ap.add_argument("--ns", type=str, default="5,10,20,50,100")
     ap.add_argument("--seeds", type=str, default="42,43,44,45,46")
     ap.add_argument("--base-port", type=int, default=12000)
@@ -460,7 +461,7 @@ def main():
     ap.add_argument("--warmup-initial-s", type=float, default=2.0)
     ap.add_argument("--warmup-step-s", type=float, default=2.0)
     ap.add_argument("--warmup-max-s", type=float, default=45.0)
-    ap.add_argument("--warmup-retry", type=int, default=2)        
+    ap.add_argument("--warmup-retry", type=int, default=2)
     ap.add_argument("--min-peers-per-node", type=int, default=3)
     ap.add_argument("--ratio-ok", type=float, default=0.7)
 

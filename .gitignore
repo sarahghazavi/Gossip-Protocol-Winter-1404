@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.DS_Store
+*.log
+/results/
+/phase1-3/logs/
+/phase1-3/results_phase3/
+/phase4/phase4_part1_out/
+/phase4/results_phase4_compare/

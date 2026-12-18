@@ -1,3 +1,4 @@
+from pathlib import Path
 import argparse
 import hashlib
 import json
@@ -59,7 +60,7 @@ ap = argparse.ArgumentParser()
 ap.add_argument("--ks", type=str, default="3,4,5", help="comma-separated pow_k values")
 ap.add_argument("--trials", type=int, default=10)
 ap.add_argument("--base-nonce", type=int, default=0)
-ap.add_argument("--out", type=str, default="pow_bench.json")
+ap.add_argument("--out", type=str, default="results/pow/pow_bench.json")
 args = ap.parse_args()
 
 ks = [int(x.strip()) for x in args.ks.split(",") if x.strip()]
@@ -74,6 +75,7 @@ for k in ks:
     report["results"].append(r)
     print(f"pow_k={k}  mean={r['time_mean_s']:.4f}s  min={r['time_min_s']:.4f}s  max={r['time_max_s']:.4f}s  tries_mean={r['tries_mean']:.1f}")
 
+Path(args.out).parent.mkdir(parents=True, exist_ok=True)
 with open(args.out, "w", encoding="utf-8") as f:
     json.dump(report, f, indent=2)
 print(f"\nSaved: {args.out}")
